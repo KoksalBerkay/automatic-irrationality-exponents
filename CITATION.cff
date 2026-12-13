@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+message: "Please cite the accompanying paper when using these results or proofs."
+type: software
+title: "Base Dependence of Irrationality Exponents for Automatic Sequences"
+version: "1.0.0"
+license: CC-BY-4.0
+doi: "10.5281/zenodo.25157059"
+repository-code: "https://github.com/KoksalBerkay/automatic-irrationality-exponents"
+authors:
+  - family-names: "Denktaş"
+    given-names: "Köksal Berkay"
+    orcid: "https://orcid.org/0009-0008-9261-1007"
+abstract: >-
+  Manuscript, Lean 4 formalization and reproducible computations for a
+  2-automatic sequence whose irrationality exponent is 36/5 in base 8
+  and 6 in every other integer base at least 7. The formalization also
+  establishes a sharp Hankel rank bound and a transference inequality.
+keywords:
+  - automatic sequences
+  - irrationality exponents
+  - Diophantine approximation
+  - Hankel matrices
+  - Lean 4
+preferred-citation:
+  type: unpublished
+  title: "Base Dependence of Irrationality Exponents for Automatic Sequences"
+  authors:
+    - family-names: "Denktaş"
+      given-names: "Köksal Berkay"
+      orcid: "https://orcid.org/0009-0008-9261-1007"
+  year: 2026
+  doi: "10.5281/zenodo.25157059"
+  license: CC-BY-4.0

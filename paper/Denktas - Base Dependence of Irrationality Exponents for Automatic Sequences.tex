@@ -1,0 +1,636 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usepackage{microtype}
+\usepackage[margin=1.07in,footskip=27pt]{geometry}
+\usepackage{hyperref}
+
+\providecommand{\doi}[1]{doi:\,\href{https://doi.org/#1}{\nolinkurl{#1}}}
+
+\hypersetup{
+  pdftitle={Base Dependence of Irrationality Exponents for Automatic Sequences},
+  pdfauthor={Köksal Berkay Denktaş},
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{maintheorem}{Theorem}
+\renewcommand{\themaintheorem}{\Alph{maintheorem}}
+\newtheorem{question}{Question}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\ord}{\operatorname{ord}}
+
+\title[Base dependence of irrationality exponents]{Base Dependence of Irrationality Exponents for Automatic Sequences}
+
+\author{K{\"o}ksal Berkay Denkta{\c s}}
+
+\dedicatory{\normalfont\copyright\ 2026 Köksal Berkay Denktaş\quad
+  \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}}
+
+\begin{document}
+
+\begin{abstract}
+I construct a $2$-automatic sequence with digits in $\{0,\ldots,5\}$ that gives a number of irrationality exponent $36/5$ in base $8$ and $6$ in every other integer base $b\ge7$. Continuing a repeated word periodically gives rational approximations in every base. In base $8$ an Aurifeuillean factor cancels from their denominators. More generally, I realize every base $2w^2$, $w\ge2$, as the unique exception among $b\ge3w+1$. For a fixed pair of polynomials in the base and $T$, a resultant test finds all bases where their gcd in $T$ gains degree.
+
+For any bounded sequence of nonnegative digits, the exponent of rational approximation of its generating series over $\Q(z)$ is a lower bound for the real exponent in every base exceeding the largest digit by at least two. I deduce this from a sharp lower bound on Hankel rank. The Hankel rank bound, formal upper bound, automaticity and exact real exponents are formalized in Lean~4.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Fix an infinite digit sequence $a=(a_n)_{n\ge0}$. How much can the irrationality exponent of $0.a_0a_1\ldots$ change when the base changes? Even a single finite automaton can give different answers. I construct a sequence over $\{0,\ldots,5\}$ for which
+\[
+  \mu\bigl((0.a_0a_1\ldots)_8\bigr)=36/5,
+  \qquad \mu\bigl((0.a_0a_1\ldots)_9\bigr)=6.
+\]
+The automaton reads the index $n$ in binary in both cases. Its output contains long repetitions. Continuing one of them forever fixes the number of matching digits, but the denominator of the resulting fraction in lowest terms depends on the arithmetic of the base.
+
+For an integer $k\ge2$, a sequence is $k$-automatic if a finite automaton reading $n$ in base $k$ outputs $a_n$. An irrational number with such a digit expansion in some base $b$ is transcendental \cite{AdamczewskiBugeaud2007} and has finite irrationality exponent \cite{AdamczewskiCassaigne2006}. Adamczewski and Rivoal \cite{AdamczewskiRivoal2009} asked whether this exponent is always rational. See also \cite[Problem~1]{BugeaudKriegerShallit2011} and \cite[Problem~B]{BadziahinSpectrum}. Both exponents above are rational. The example shows why the generating series alone cannot determine their values.
+
+\subsection{Two exponents}
+
+Let $\xi$ be a real number. It has \emph{irrationality bound} $\mu$ if there is $c > 0$ with
+\begin{equation}\label{eq:irr-bound}
+  \Bigl|\xi - \frac{p}{q}\Bigr| \ge \frac{c}{q^{\mu}} \qquad \text{for all integers }p,q\text{ with }q\ge1,
+\end{equation}
+and its \emph{irrationality exponent} $\mu(\xi)$ is the infimum of all such $\mu$. Irrational numbers have $\mu(\xi) \ge 2$, and rational numbers have $\mu(\xi) = \infty$.
+
+Let $a = (a_n)_{n \ge 0}$ be a sequence of integers with $0 \le a_n \le B$. For every integer base $b \ge B + 2$ put
+\[
+  \xi_b(a) = \sum_{n = 0}^{\infty} \frac{a_n}{b^{n+1}} \in \Bigl[0, \frac{b - 2}{b - 1}\Bigr].
+\]
+The series $f_a(z)=\sum_{n\ge0}a_n z^n$ is independent of $b$, and $\xi_b(a)=b^{-1}f_a(1/b)$. Its quality of rational approximation is measured as follows. For $q \ge 1$ let $M_a(q)$ be the largest order of vanishing $\ord_z(Q f_a - P)$ over all polynomials $P, Q \in \Q[z]$ with
+\[
+  \deg Q \le q, \qquad Q(0) \ne 0, \qquad \deg P < q,
+\]
+and set $\mu(f_a) = \limsup_{q \to \infty} M_a(q)/q$. Here $\ord_z 0=\infty$. For irrational $f_a$ this is the usual exponent of $z^{-1}f_a(z^{-1})$ at infinity. Indeed, reversing $P,Q$ to $z^{q-1}P(1/z),z^qQ(1/z)$ gives a proper fraction of denominator degree $q$ before reduction, with error of order $M+1$ at infinity if $\ord_z(Qf_a-P)=M$. Reduction can only improve the ratio, and every reduced proper fraction arises this way. Thus
+\[
+  \mu(f_a)=1+\limsup_k d_{k+1}/d_k\ge2,
+\]
+where $d_k$ are the degrees of the convergent denominators, by continued fraction theory \cite{Schmidt2000,Badziahin2019}.
+
+\subsection{Transference}
+
+Evaluating a Padé approximant at $1/b$ gives little control over its height. Instead I use a real irrationality bound to limit the length of any recurrence among the digits.
+
+\begin{maintheorem}[Transference]\label{thm:A}
+Let $b \ge 2$ and let $\xi$ be a real number with base-$b$ digits $(a_n)$ and $\mu(\xi) < \infty$. Write $H_N(a) = (a_{i+j})_{0 \le i, j < N}$.
+\begin{enumerate}
+  \item $\liminf_{N \to \infty} \rank_{\Q} H_N(a)/N \ge 2/\mu(\xi)$.
+  \item $\mu(f_a) \le \mu(\xi)$.
+  \item If $D_1 < D_2 < \cdots$ are the integers $n$ with $\det H_n(a) \ne 0$, then $\limsup_{k} D_{k+1}/D_k \le \mu(\xi) - 1$.
+\end{enumerate}
+The constant in~(1) and the inequality in~(2) are sharp: for every real $\mu \ge 2$ and every $b \ge 2$ there is a $\xi$ with $\mu(\xi) = \mu$ and equality in both.
+\end{maintheorem}
+
+Kronecker's theorem \cite{Kronecker1881} says that $\rank H_N(a)$ stays bounded exactly when $\xi$ is rational; part~(1) is a quantitative form of it. No height condition on the Padé approximants is needed. By Roth's theorem \cite{Roth1955}, every algebraic irrational $\xi$ has $\rank H_N(a)/N \to 1$ and $\mu(f_a) = 2$ in every base.
+
+Hankel matrices do not involve the base. For a sequence bounded by $B$, Theorem~\ref{thm:A} applies in all bases $b \ge B + 2$ at once and gives
+\begin{equation}\label{eq:inf}
+  \mu(f_a) \le \inf_{b \ge B + 2} \mu(\xi_b(a)).
+\end{equation}
+For a $k$-automatic sequence that is not eventually periodic, the bound of Adamczewski and Cassaigne therefore gives an explicit finite upper bound for $\mu(f_a)$ for every $k$ (Corollary~\ref{cor:automatic}). When $k$ is a power of a prime $p$ and $a\bmod p$ is not eventually periodic, finiteness also follows by reduction modulo $p$ (Remark~\ref{rem:modp}).
+
+\subsection{Base dependence}
+
+Equality holds in several familiar settings. For irrational Laurent series satisfying $f(z)=A(z)f(z^d)/B(z)$, Badziahin expresses $\mu(f(b))$ in terms of the convergent degrees alone under the convergence and nonvanishing hypotheses of \cite[Theorem~1.2]{BadziahinSpectrum}. A different base-independent formula holds for Sturmian digits, in terms of repetitions \cite{BugeaudKim2019}. Even the restriction to $2$-automatic digits, however, does not force base independence.
+
+\begin{maintheorem}[Base dependence]\label{thm:B}
+For every integer $w \ge 2$ there is a $2$-automatic sequence $a^{(w)}$ with values in $\{0, 1, \dots, 3w - 1\}$ such that, for every integer $b \ge 3w + 1$,
+\[
+  \mu\bigl(\xi_b(a^{(w)})\bigr) = \begin{cases} 36/5 & \text{if } b = 2w^2, \\ 6 & \text{otherwise.} \end{cases}
+\]
+In each case $\xi_b(a^{(w)})$ has an irrationality bound equal to its exponent. Moreover $\mu(f_{a^{(w)}}) = 6$.
+\end{maintheorem}
+
+Thus $\mu(f_a)$ can be strictly smaller than $\mu(\xi_b(a))$, even though it equals the infimum in~\eqref{eq:inf} for this family.
+
+\subsection{The mechanism}
+
+The sequence is zero except on widely separated windows. Each window consists of eight copies of a word $W$ of length $v$. The approximation $S_L$ keeps the prefix before the $L$-th window and repeats $W$ forever. Write $v = 8s + 4$ and $T = b^s$. The periodic tail $0.\overline W$ has value $N/D$ with $D = (b-1)(b^2 T^4 + 1)$, a number with about $v/2$ digits, and generically $N/D$ is in lowest terms up to a bounded factor. The key observation is that in base $b = 2w^2$ the Aurifeuillean (Sophie Germain) identity
+\[
+  b^2 T^4 + 1 = (2w^2 T^2 + 2wT + 1)(2w^2 T^2 - 2wT + 1)
+\]
+splits $D$, and the word is chosen so that its numerator $N$ is divisible by the second factor. This saves about $v/4$ digits in the denominator without changing the leading order of the error (Figure~\ref{fig:exponents}). A second approximation, obtained by truncating after the window, helps rule out better fractions.
+
+\begin{figure}[ht]
+\centering
+\input{fig_exponents}
+\caption{Limiting coordinates for $S_L$ at scale $m=32^L$, with $q_L$ its reduced denominator. Cancellation moves the point to the left at the same error level. The slope from the origin increases from $9/(3/2)=6$ to $9/(5/4)=36/5$.}
+\label{fig:exponents}
+\end{figure}
+
+\subsection{Relation to earlier work}
+
+For lacunary sums $\sum b^{-n_j}$ with $n_{j+1}\ge2n_j$, truncations give the exact exponent $\limsup n_{j+1}/n_j$ \cite{Bugeaud2008,BugeaudKriegerShallit2011}. The Thue--Morse and regular paperfolding numbers have exponent $2$ in every base \cite{Bugeaud2011,GuoWenWu2014}. That work on paperfolding and the subsequent results of Bugeaud, Han, Wen and Yao \cite{BugeaudHanWenYao2016} use Hankel determinants to construct Padé approximants and bound real exponents from above. Theorem~\ref{thm:A} goes in the opposite direction and needs neither a functional equation nor a height estimate for those approximants.
+
+Automatic generating series satisfy Mahler equations \cite{Becker1994}. For irrational Mahler numbers, finiteness of the exponent is known \cite{BellBugeaudCoons2015}. Rajchert treats first-order equations with an additive term \cite{Rajchert2021}. Theorem~\ref{thm:B} shows that base independence does not extend to general automatic series. I know of no earlier example of this dependence for a fixed automatic sequence.
+
+\section{The first window in bases 8 and 9}\label{sec:example}
+
+The first window of $a^{(2)}$ starts at $m = 32$ and repeats eight times the word
+\[
+  W = 4\ 2^{9}\ 4^{4}\ 3^{5}\ 5^{9}\ 3^{4}\ 4^{4} \qquad (\text{length } v = 36,\ s = 4),
+\]
+where $d^k$ means $k$ copies of the digit $d$. In base $b$ the purely periodic number $0.\overline{W}$ has value
+\[
+  \frac{\sum_{i < 36} W_i\, b^{35 - i}}{b^{36} - 1} = \frac{N}{D}, \qquad N = 4b^2 T^4 - 2bT^4 + 2T^2 - T + 4, \quad D = (b - 1)(b^2 T^4 + 1),
+\]
+with $T = b^4$ (Lemma~\ref{lem:period}). The denominator $D$ has $4s + 3 = 19$ digits in base $b$.
+\begin{itemize}
+  \item In base $9$, $\gcd(N, D) = 1$. The fraction is in lowest terms and its denominator has $19$ base-$9$ digits.
+  \item In base $8$, $64 T^4 + 1 = (8T^2 + 4T + 1)(8T^2 - 4T + 1)$, and $N = (30T^2 + 15T + 4)(8T^2 - 4T + 1)$. Hence
+  \[
+    \frac{N}{D} = \frac{30T^2 + 15T + 4}{7(8T^2 + 4T + 1)},
+  \]
+  and since $4(30T^2 + 15T + 4) - 15(8T^2 + 4T + 1) = 1$ this is in lowest terms up to the factor $7$. Here $7$ cancels as well, because $T \equiv 1 \pmod 7$ gives $30T^2 + 15T + 4 \equiv 0 \pmod 7$. The reduced denominator $8T^2 + 4T + 1 = 8^9 + 4\cdot 8^4 + 1$ has $10$ base-$8$ digits.
+\end{itemize}
+At the $L$-th window, $m=32^L$, $s=m/8$ and $T=b^s$. If $A_m$ is the integer formed by the first $m$ digits, then $S_L=(A_m+N/D)/b^m$. Reducing this entire fraction gives
+\[
+\begin{array}{c|ccc}
+  (\log_b q_L)/m & L=1 & L=2 & \text{limit}\\ \hline
+  b=8 & 1.260419 & 1.250326 & 5/4\\
+  b=9 & 1.592075 & 1.502877 & 3/2
+\end{array}
+\]
+with the entries for $L=1,2$ rounded. The limits follow from Lemma~\ref{lem:denominators}. In both bases the first disagreement comes just after the eight copies, at index $9m+32$.
+
+\section{From Hankel rank to formal approximation}\label{sec:hankel}
+
+This section proves Theorem~\ref{thm:A}. To prove the rank bound, I argue by contradiction. A Hankel matrix of small rank produces, by Siegel's lemma, an integer linear recurrence of small height on a long stretch of digits, and such a recurrence produces a good rational approximation. Parts~(2) and~(3) of Theorem~\ref{thm:A} then follow by translating Padé approximants and vanishing Hankel determinants into recurrences.
+
+Throughout, $b \ge 2$, $\xi$ is real with base-$b$ digits $(a_n)$, so $\{\xi\} = \sum_n a_n b^{-n-1}$ with $0 \le a_n \le b - 1$, and $H_{m,J}(a) = (a_{i+j})_{0 \le i < m,\ 0 \le j < J}$; $H_N(a) = H_{N,N}(a)$.
+
+\subsection{From a recurrence to a rational approximation}
+
+A relation $\sum_k \lambda_k a_{k+j} = 0$ with integer coefficients is a polynomial $f(X) = \sum_k \lambda_k X^k$ that annihilates the digits under the shift. Evaluating at $X = b$ gives a denominator $f(b)$, which might vanish. The next lemma removes the factors $X - b$ without increasing the height.
+
+\begin{lemma}\label{lem:master}
+Let $\lambda \in \Z^m \setminus \{0\}$ with $|\lambda_k| \le L$, and suppose $\sum_{k < m} \lambda_k a_{k+j} = 0$ for $0 \le j < J$, where $m L (b - 1) < b^J$. Then there are integers $q, P$ with $1 \le q \le L b^m$ and $|q\{\xi\} - P| \le m L b^{-J}$. If moreover $\xi$ satisfies~\eqref{eq:irr-bound} with exponent $\mu$ and constant $c$, then
+\[
+  c\, b^J \le m L^{\mu} b^{(\mu - 1)m}.
+\]
+\end{lemma}
+
+\begin{proof}
+The idea is to divide $f(X) = \sum_k \lambda_k X^k$ by $X - b$ as long as possible, show that the quotient still annihilates the digits, and evaluate the final quotient at $b$.
+
+\emph{Forward division keeps the height.} If $h(X) = (X - b)\,g(X)$ with $g \in \Z[X]$ and all $|h_k| \le M$, then all $|g_k| \le M/(b-1)$. Indeed, comparing coefficients from the constant term upward, $h_0 = -b g_0$ and $h_{k+1} = g_k - b g_{k+1}$, so $b|g_{k+1}| \le |g_k| + M$, and induction gives $(b-1)|g_k| \le M$. Dividing from the leading coefficient instead would multiply by $b$ at each step.
+
+Write $f = (X - b)^r g$ with $g(b) \ne 0$. By forward division every intermediate quotient $(X - b)^u g$, $0 \le u \le r$, has coefficients at most $L$ in absolute value and degree less than $m$.
+
+\emph{The quotients still annihilate.} Suppose $h$ has degree $< m$, coefficients at most $L$, and $(X - b)h$ annihilates the digits on $0 \le j < J$. Put $\gamma_j = \sum_k h_k a_{k+j}$. The hypothesis says $\gamma_{j+1} = b \gamma_j$ for $j < J$, so $b^J |\gamma_0| = |\gamma_J| \le m L (b-1) < b^J$, hence $\gamma_0 = 0$ and then $\gamma_j = 0$ for all $j \le J$. Hence $h$ annihilates the digits on $0 \le j < J$. Applying this $r$ times shows that $g$ does.
+
+\emph{The approximation.} Let $q = |g(b)|$. Then $1 \le q \le L(1 + b + \dots + b^{m-1}) \le L b^m$. Shifting the expansion of $\{\xi\}$ by $k$ places gives $b^k\{\xi\} - \sum_{n<k} a_n b^{k-1-n} = \sum_{j \ge 0} a_{k+j} b^{-j-1}$. Multiplying by $g_k$ and summing, there is an integer $P$ with
+\[
+  |q\{\xi\} - P| = \Bigl|\sum_{j \ge 0} \frac{\sum_k g_k a_{k+j}}{b^{j+1}}\Bigr| = \Bigl|\sum_{j \ge J} \frac{\sum_k g_k a_{k+j}}{b^{j+1}}\Bigr| \le \sum_{j \ge J} \frac{m L (b - 1)}{b^{j+1}} = \frac{m L}{b^J}.
+\]
+Finally~\eqref{eq:irr-bound} gives $c\, q^{1 - \mu} \le |q\{\xi\} - P| \le m L b^{-J}$, and $q \le L b^m$ gives the last inequality.
+\end{proof}
+
+\subsection{Small relations and the extension of Hankel relations}
+
+\begin{lemma}[Siegel]\label{lem:siegel}
+Let $A$ be an $m \times I$ matrix with entries in $\{0, \dots, b - 1\}$ and rank $\rho < m$. If $K \ge 1$ is an integer and $\rho \le K(m - \rho)$, there is $\lambda \in \Z^m \setminus \{0\}$ with $\lambda^{\top} A = 0$ and $|\lambda_k| \le (m(b - 1))^K + 1$.
+\end{lemma}
+
+\begin{proof}
+Fix $\rho$ columns spanning the column space and put $L = (m(b-1))^K + 1$. The map $v \mapsto v^{\top} A$ restricted to these columns sends $\{0, \dots, L\}^m$ into a box with $(m(b-1)L + 1)^{\rho} \le (m(b-1))^{\rho}(L+1)^{\rho} < (L + 1)^m$ points, using $(m(b-1))^{\rho} \le (m(b-1))^{K(m - \rho)} < (L+1)^{m-\rho}$. Two vectors have the same image, and their difference is the required $\lambda$.
+\end{proof}
+
+To reach the constant $2/\mu$, I need relations that persist beyond the last column. The next proposition gives the extra length (Figure~\ref{fig:mechanism}). It is a rectangular version of the Iohvidov--Frobenius theory of Hankel matrices \cite{Iohvidov1982}.
+
+\begin{proposition}[Extension of Hankel relations]\label{prop:extension}
+Let $N \le J$ and $r = \rank_{\Q} H_{N,J}(a) < N$. There are integers $d_1 \le r$ and $t_0 \ge N - r$ with $d_1 + t_0 \le N$ such that for every $m \le d_1 + t_0$:
+\begin{enumerate}
+  \item $\rank_{\Q} H_{m,J}(a) \le d_1$;
+  \item every $\lambda \in \Q^m$ with $\sum_{k < m} \lambda_k a_{k+j} = 0$ for $0 \le j < J$ satisfies the same relation for $0 \le j < J + t_0 + d_1 - m$.
+\end{enumerate}
+\end{proposition}
+
+\begin{figure}[ht]
+\centering
+\input{fig_mechanism}
+\caption{Proof of Proposition~\ref{prop:extension}. The first $d_1$ rows of $H_{N,J}(a)$ are independent and row $d_1$ is a combination of them. The $t_0$ rows starting at row $d_1$ obey the same recurrence on all $J$ columns. The remaining $\ell = N - d_1 - t_0$ discrepancy vectors vanish on the first $d_1$ columns and have strictly decreasing pivots (red), so they are independent of the first $d_1$ rows; hence $d_1 + \ell \le r$, that is $t_0 \ge N - r$. The recurrence then propagates every relation among the first $m$ rows across $t_0 + d_1 - m$ further columns.}
+\label{fig:mechanism}
+\end{figure}
+
+\begin{proof}
+Write $R_k = (a_{k+j})_{0 \le j < J}$ for the rows and $V_k$ for the span of $R_0, \dots, R_{k-1}$. Since $\dim V_N = r < N$, there is a least $d_1 < N$ with $R_{d_1} \in V_{d_1}$; then $\dim V_{d_1} = d_1 \le r$. Write $R_{d_1} = \sum_{i < d_1} c_i R_i$ and define the discrepancy $e(s) = a_{d_1 + s} - \sum_{i < d_1} c_i a_{i+s}$, so $e(s) = 0$ for $s < J$. Let $E_t = (e(t + j))_{0 \le j < J}$; for $d_1 + t < N$ one has $E_t = R_{d_1+t} - \sum_i c_i R_{i+t} \in V_N$.
+
+If $E_t = 0$ for all $t < N - d_1$, put $t_0 = N - d_1 \ge N - r$. Otherwise let $t_0 \ge 1$ be least with $E_{t_0} \ne 0$ and $d_1 + t_0 < N$, and put $\ell = N - d_1 - t_0$. Then $e(s) = 0$ for $s < J + t_0 - 1$ and $e(J + t_0 - 1) \ne 0$. For $u < \ell$ the vector $E_{t_0 + u}$ vanishes before the coordinate $J - 1 - u$ and is nonzero there. These pivots decrease strictly, so $E_{t_0}, \dots, E_{t_0 + \ell - 1}$ are independent. Since $N \le J$, the pivots satisfy $J - 1 - u \ge J - \ell \ge d_1 + t_0 > d_1$, so all these vectors vanish on the coordinates $j < d_1$.
+
+Suppose $v = \sum_{k < d_1} \beta_k R_k$ lies in their span. Then $v_j = 0$ for $j < d_1$. For $d_1 \le j < J$, the recurrence $a_{k+j} = \sum_i c_i a_{i + k + j - d_1}$ (valid because $k + j - d_1 < J$) gives $v_j = \sum_i c_i v_{j - d_1 + i}$, a combination of earlier coordinates. By induction $v = 0$. So the span of the $E_{t_0+u}$ meets $V_{d_1}$ only in $0$, and $d_1 + \ell \le r$, that is $t_0 \ge N - r$.
+
+In both cases $e(s) = 0$ for $s < J + t_0 - 1$. Hence $R_k \in V_{d_1}$ for $k < d_1 + t_0$, which is~(1). For~(2), induct on $j$ starting with the given relations for $j<J$. Let $J \le j < J + t_0 + d_1 - m$. For $k < m$ we have $k + j - d_1 < J + t_0 - 1$, so $a_{k + j} = \sum_i c_i a_{k + j - d_1 + i}$. Since $j-d_1+i<j$,
+\[
+  \sum_{k < m} \lambda_k a_{k+j} = \sum_{i < d_1} c_i \sum_{k < m} \lambda_k a_{k + (j - d_1 + i)} = 0.\qedhere
+\]
+\end{proof}
+
+\subsection{The rank bound}
+
+\begin{theorem}\label{thm:rank}
+Suppose $\xi$ satisfies~\eqref{eq:irr-bound} with exponent $\mu \ge 2$. For every $\varepsilon > 0$ and all large $N$,
+\[
+  \rank_{\Q} H_N(a) \ge \Bigl(\frac{2}{\mu} - \varepsilon\Bigr) N.
+\]
+The constant $2/\mu$ cannot be improved: if $n_1$ is large and $n_{k+1} = \lfloor \mu n_k \rfloor$, then $\xi = \sum_k b^{-n_k}$ has $\mu(\xi) = \mu$ and $\liminf_N \rank_{\Q} H_N(a)/N = 2/\mu$.
+\end{theorem}
+
+\begin{proof}
+If the rank $r$ is below $\theta N$ with $\theta = 2/\mu - \varepsilon$, Proposition~\ref{prop:extension} and Lemma~\ref{lem:siegel} give an integer relation of polynomial height on at most $(1+1/K)r+1$ rows that extends almost to column $2N-r$. Here $K$ is the integer parameter in Siegel's lemma. Lemma~\ref{lem:master} turns it into an approximation that is too good.
+
+Choose an integer $K \ge 1$ so large that $\alpha = 1 + 1/K$ satisfies $\alpha\theta < 1$ and $\delta = 2 - \mu\alpha\theta > 0$; this is possible because $\mu\theta < 2$. Suppose $r = \rank H_N(a) < \theta N$ with $N$ large, and take $d_1 \le r$ and $t_0 \ge N - r$ from Proposition~\ref{prop:extension} with $J = N$.
+
+If $d_1 = 0$, then $a_j = 0$ for $j < N$, and Lemma~\ref{lem:master} with $m = 1$, $\lambda = (1)$ gives $c\, b^N \le b^{\mu - 1}$, which fails for large $N$. So $d_1 \ge 1$. Put $m = d_1 + \lceil d_1/K \rceil \le \alpha d_1 + 1$. If $m > d_1 + t_0$, then $N - r + d_1 \le d_1 + t_0 < \alpha d_1 + 1$, so $N < \alpha r + 1 < \alpha\theta N + 1$, impossible for large $N$.
+
+Hence $m \le d_1 + t_0$ and $\rank H_{m,N}(a) = \rho \le d_1 \le K(m - d_1) \le K(m - \rho)$. Lemma~\ref{lem:siegel} gives $\lambda \ne 0$ with $|\lambda_k| \le L = (m(b-1))^K + 1 \le (Nb)^K + 1$ and $\lambda^{\top} H_{m,N}(a) = 0$. By Proposition~\ref{prop:extension}(2) the relation holds for $j < J' = N + t_0 + d_1 - m \ge 2N - r + d_1 - m$, and $m L(b-1) < b^{J'}$ for large $N$. Lemma~\ref{lem:master} gives $c\, b^{J'} \le m L^{\mu} b^{(\mu - 1)m}$. But
+\[
+  J' - (\mu - 1)m \ge 2N - r + d_1 - \mu m \ge 2N - r - (\mu\alpha - 1) d_1 - \mu \ge 2N - \mu\alpha r - \mu > \delta N - \mu,
+\]
+so $c\, b^{\delta N - \mu} < m L^{\mu} = O(N^{K\mu + 1})$, a contradiction for large $N$.
+
+\emph{Sharpness.} Since $n_{k+1}/n_k \ge 2$ for $n_1$ large, $\mu(\xi) = \limsup n_{k+1}/n_k = \mu$ by the lacunary formula \cite{Bugeaud2008,BugeaudKriegerShallit2011}. The digits are $a_n = 1$ if $n = n_k - 1$ and $0$ otherwise. For $N = \lfloor n_{k+1}/2 \rfloor$ the digits $a_n$ with $n_k \le n \le 2N - 2$ vanish, so every row $i \ge n_k$ of $H_N(a)$ is zero and $\rank H_N(a) \le n_k$. Hence along this subsequence $\rank H_N(a)/N \le n_k/\lfloor n_{k+1}/2 \rfloor \to 2/\mu$. The reverse bound on the liminf follows by applying the first assertion at every exponent greater than $\mu$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:A}}
+
+Two elementary facts connect Hankel ranks with recurrences.
+
+\begin{lemma}\label{lem:recurrence}
+\leavevmode
+\begin{enumerate}
+  \item If $a_{\nu + j} = \sum_{i < \nu} c_i a_{i + j}$ with $c_i \in \Q$ for all $j$ with $\nu + j < 2N - 1$, then $\rank H_N(a) \le \nu$.
+  \item If $1 \le D_1 < D_2$, $\det H_{D_1}(a) \ne 0$ and $\det H_n(a) = 0$ for $D_1 < n < D_2$, then there are $c_i \in \Q$ with $a_{D_1 + s} = \sum_{i < D_1} c_i a_{i + s}$ for all $s < D_2 - 1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Every row $R_k$ of $H_N(a)$ with $k \ge \nu$ is $\sum_i c_i R_{i + k - \nu}$, so by induction all rows lie in the span of the first $\nu$.
+
+(2) Since $H_{D_1}(a)$ is invertible, there are $c_i$ with $a_{D_1 + j} = \sum_{i < D_1} c_i a_{i + j}$ for $j < D_1$. Put $e(s) = a_{D_1 + s} - \sum_i c_i a_{i+s}$, so $e(s) = 0$ for $s < D_1$. Suppose that $e(j_0) \ne 0$ for some $j_0 < D_2 - 1$, with $j_0$ least. Then $n = j_0 + 1$ satisfies $D_1 < n < D_2$, and I show $\det H_n(a) \ne 0$, a contradiction. Let $H_n(a) v = 0$. Row $D_1 + t$ minus $\sum_i c_i$ times row $i + t$ gives $\sum_{k < n} e(t + k) v_k = 0$ for $0 \le t \le n - 1 - D_1$. For $t = 0$ the only nonzero term is $e(j_0) v_{j_0}$, so $v_{j_0} = 0$; for $t = 1$ the only remaining term is $e(j_0) v_{j_0 - 1}$; and so on, so $v_k = 0$ for $D_1 \le k < n$. The first $D_1$ rows then give $H_{D_1}(a)(v_0, \dots, v_{D_1 - 1})^{\top} = 0$, so $v = 0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:A}]
+Part~(1) is Theorem~\ref{thm:rank} applied with every $\mu > \mu(\xi)$, and the sharpness statement is the example in Theorem~\ref{thm:rank}.
+
+(2) Let $\mu > \mu(\xi)$ and $\varepsilon > 0$, and choose $P,Q$ attaining $M=M_a(q)$, so $Q f_a - P \equiv 0 \bmod z^M$, $\deg Q \le q$, $Q(0) \ne 0$, $\deg P < q$. The coefficient of $z^n$ for $q \le n < M$ gives $\sum_{i \le q} Q_i a_{n - i} = 0$, a recurrence of order $q$ valid for $q \le n < M$. With $N = \lfloor (M+1)/2 \rfloor$, Lemma~\ref{lem:recurrence}(1) gives $\rank H_N(a) \le q$, and Theorem~\ref{thm:rank} gives $(2/\mu - \varepsilon) N \le q$ when $N$ is large. Since $M_a(q) \ge q$ (take $Q = 1$), $N$ is large when $q$ is. Hence $M \le 2N \le (\mu + \varepsilon')q$ with $\varepsilon' \to 0$ as $\varepsilon \to 0$, for all large $q$. So $\mu(f_a) \le \mu$. For the lacunary example of Theorem~\ref{thm:rank}, the truncations of $\sum_k z^{n_k - 1}$ give $\mu(f_a) \ge \limsup n_{k+1}/n_k = \mu(\xi)$, so equality holds.
+
+(3) There are infinitely many nonzero determinants. The first nonzero digit $a_j$ gives an invertible $H_{j+1}$ by reversing its columns. A last nonzero determinant would give a recurrence of fixed order on arbitrarily long prefixes by Lemma~\ref{lem:recurrence}(2), contradicting~(1).
+
+For consecutive $D_1 < D_2$, Lemma~\ref{lem:recurrence}(2) gives a recurrence of order $D_1$ valid up to index $D_1 + D_2 - 2$. With $N = \lfloor (D_1 + D_2)/2 \rfloor$, Lemma~\ref{lem:recurrence}(1) gives $\rank H_N(a) \le D_1$, so $(2/\mu - \varepsilon)N \le D_1$ and $D_1 + D_2 \le 2N + 1 \le (\mu + \varepsilon') D_1 + 1$. Divide by $D_1$, take the limsup and let $\varepsilon\downarrow0$, then $\mu\downarrow\mu(\xi)$.
+\end{proof}
+
+The indices $D_k$ are precisely the positive degrees of the convergent denominators of $z^{-1} f_a(z^{-1})$ \cite{Badziahin2019}. Thus the determinant gap and formal approximation bounds express the same restriction.
+
+\begin{corollary}\label{cor:automatic}
+Let $a$ be a $k$-automatic sequence of nonnegative integers that is not eventually periodic. Let $\kappa$ be the number of elements of its $k$-kernel, and $d$ the size of the internal alphabet of a $k$-uniform morphism generating $a$ (which exists by Cobham's theorem \cite[Theorem~6.3.2]{AlloucheShallit2003}). Then
+\[
+  \mu(f_a) \le d k (k^\kappa + 1).
+\]
+Equivalently, for each $\varepsilon>0$, every interval $[D, (d k (k^\kappa + 1) - 1 + \varepsilon) D]$ with $D$ large contains an $n$ with $\det H_n(a) \ne 0$.
+\end{corollary}
+
+\begin{proof}
+Let $B = \max a_n$ and $b = B + 2$. The digits of $\xi_b(a)$ are $a_n$, which are not eventually periodic, so $\xi_b(a)$ is irrational. Adamczewski and Cassaigne \cite[Theorem~2.2]{AdamczewskiCassaigne2006} proved $\mu(\xi_b(a)) \le d k (k^\kappa + 1)$ (their number is $b\,\xi_b(a)$, which has the same exponent). Apply Theorem~\ref{thm:A}.
+\end{proof}
+
+\begin{remark}\label{rem:modp}
+If $k$ is a power of a prime $p$, then $f_a \bmod p$ is algebraic over $\F_p(z)$ by Christol's theorem \cite{Christol1979}, Mahler's analogue of Liouville's theorem \cite{Mahler1949} bounds its exponent, and reducing primitive integral Padé approximants modulo $p$ transfers the bound to $\Q$, provided $a \bmod p$ is not eventually periodic. Indeed, for $M>q$ a primitive pair cannot reduce to a zero denominator, since then the numerator also vanishes modulo $p$. Any common power of $z$ removed after reduction costs at most $q$ orders of agreement, which suffices for finiteness.
+
+If $k$ is not a prime power, then by Cobham's theorem \cite{Cobham1969} $a \bmod p$ is, for every prime $p$, either eventually periodic or not $p$-automatic. Then $f_a \bmod p$ is rational or transcendental over $\F_p(z)$, and this algebraicity argument gives no bound. Corollary~\ref{cor:automatic} reaches every $k$ by passing through the real number $\xi_b(a)$.
+
+For example, let $a_n = s_6(n) \bmod 2$, where $s_6$ is the sum of the base-$6$ digits. Adding $6^j$ to $n < 5 \cdot 6^j$ raises the leading digit without a carry, so $a_{n + 6^j} = 1 - a_n$ there. So the coefficients of $(1 + z^{6^j}) f_a$ equal $1$ from $z^{6^j}$ up to $z^{6^{j+1} - 1}$, and $Q = (1 - z)(1 + z^{6^j})$, of degree $6^j + 1$, satisfies $\ord_z(Q f_a - P) \ge 6^{j+1}$ for a polynomial $P$ of degree at most $6^j$. Hence $\mu(f_a) \ge 6$. The sequence is $6$-automatic. It cannot have an eventual period $r$, since for large $j$ the digit sums of $6^j-r$ and $6^j$ are $5j-s_6(r-1)$ and $1$, whose parities cannot agree for all $j$. Thus Cobham's theorem excludes $p$-automaticity for every prime $p$, and Corollary~\ref{cor:automatic} shows that $\mu(f_a)$ is finite.
+\end{remark}
+
+\section{A sequence whose exponent depends on the base}\label{sec:base}
+
+I now construct $a^{(w)}$ and prove Theorem~\ref{thm:B}. The exponent is computed from two families of approximations, the repetition approximations $S_L$ and the truncations $Z_L$. The arithmetic of the base enters only through the denominator of $S_L$.
+
+\subsection{The construction}
+
+Fix $w \ge 2$. For $s \ge 1$ let $W = W^{(w)}_s$ be the word of length $v = 8s + 4$
+\[
+  W = (2w)\ w^{2s+1}\ (2w)^{s}\ (2w-1)^{s+1}\ (3w-1)^{2s+1}\ (2w-1)^{s}\ (2w)^{s}.
+\]
+For $L \ge 1$ put $m = m_L = 32^L$ and $s = m/8$, so that $v = m + 4$. Define $a = a^{(w)}$ by
+\[
+  a_n = \begin{cases} W^{(w)}_{s}[(n - m) \bmod v] & \text{if } m_L \le n < 9 m_L + 32 \text{ for some } L \ge 1, \\ 0 & \text{otherwise.} \end{cases}
+\]
+So on the window $[m, 9m + 32) = [m, m + 8v)$ the word $W$ is repeated eight times, and the windows are separated by zeros: $a_n = 0$ for $n < 32$ and for $9m + 32 \le n < 32 m$. All digits lie in $\{0, \dots, 3w - 1\}$, so for $b \ge 3w + 1$ the $a_n$ are the base-$b$ digits of $\xi = \xi_b(a)$.
+
+The eight copies give about $9m$ matching digits. The zero gap after them gives a second approximation by truncation, accurate to $32m$ digits. The particular block lengths and digits make the numerator of the period fraction divisible by the Aurifeuillean factor in base $2w^2$ (Lemma~\ref{lem:denominators}).
+
+\begin{proposition}\label{prop:automatic}
+The sequence $a^{(w)}$ is $2$-automatic.
+\end{proposition}
+
+The proof in Appendix~\ref{app:automatic} checks that the $2$-kernel is finite. Every block boundary of the window at scale $m$ has the form $\alpha m + \beta$ with $\alpha \in \frac18\Z$ and $\beta \in \Z$ taken from a fixed finite list, and the maps $n \mapsto 32^e n + r$ lead to only finitely many integer thresholds.
+
+\subsection{The period value}
+
+\begin{lemma}\label{lem:period}
+Let $b \ge 2$, $s \ge 1$ and $T = b^s$. With $W = W^{(w)}_s$ and $v = 8s + 4$,
+\[
+  \sum_{i < v} \frac{W_i}{b^{i+1}} \cdot \frac{1}{1 - b^{-v}} = \frac{N}{D}, \qquad
+  \begin{aligned} N &= 2w b^2 T^4 - w b T^4 + w T^2 - T + 2w, \\ D &= (b - 1)(b^2 T^4 + 1). \end{aligned}
+\]
+As polynomials, $(1 - z)\sum_{i<v} W_i z^i = (1 - z^{4s+2})\, F(z)$ with $F(z) = 2w - wz + wz^{2s+2} - z^{3s+2} + 2w z^{4s+2}$.
+\end{lemma}
+
+\begin{proof}
+Multiplying by $1 - z$ turns a sum of constant blocks into the sum of the jumps at the block boundaries:
+\[
+  (1 - z) \sum_{i < v} W_i z^i = 2w - wz + wz^{2s+2} - z^{3s+2} + wz^{4s+3} - wz^{6s+4} + z^{7s+4} - 2w z^{8s+4},
+\]
+and expanding $(1 - z^{4s+2})F(z)$ gives the same polynomial. Since $1 - z^{v} = (1 - z^{4s+2})(1 + z^{4s+2})$,
+\[
+  \frac{\sum_{i<v} W_i z^{i+1}}{1 - z^v} = \frac{z\, F(z)}{(1 - z)(1 + z^{4s+2})}.
+\]
+At $z = 1/b$ the right side is $b^2 T^4 F(1/b)/((b - 1)(b^2 T^4 + 1)) = N/D$.
+\end{proof}
+
+This representation of the period fraction over $\Q(z)$ has a denominator of degree $4s + 3 = v/2 + 1$. In base $b$, $D$ has $4s + 3$ digits. As long as $\gcd(N, D)$ is bounded, the two sides behave alike.
+
+\subsection{Two families of approximations}
+
+Let $A_n = \sum_{i < n} a_i b^{n-1-i}$ be the integer formed by the first $n$ digits, and $\tau_n = b^n \xi - A_n = \sum_{j \ge 0} a_{n+j} b^{-j-1} \in [0, 1)$ the tail. For $L \ge 1$, with $m = m_L$, $s = m/8$, put
+\[
+  S_L = \frac{A_m + N/D}{b^m}, \qquad Z_L = \frac{A_{9m+32}}{b^{9m+32}}.
+\]
+$S_L$ continues the periodic pattern of the window forever; $Z_L$ cuts the expansion after the window.
+
+\begin{lemma}\label{lem:errors}
+Let $b \ge 3w + 1$. For every $L \ge 1$,
+\[
+  b^{-(9m + 33)} \le |\xi - S_L| < b^{-(9m + 32)}, \qquad 4 b^{-(32m + 1)} \le \xi - Z_L \le b^{-32m}.
+\]
+\end{lemma}
+
+\begin{proof}
+Write $\Pi = N/D$ for the periodic value, so $\Pi = \sum_{i<v} W_i b^{-i-1} + \Pi b^{-v}$, and $\Pi \in [2w/b, 1) \subset [4/b, 1)$ because the first digit of $W$ is $2w$ and $b \ge 3w + 1$. Since $\xi - S_L = (\tau_m - \Pi)/b^m$ and the eight copies of $W$ agree with the periodic pattern, $\tau_m - \Pi = (\tau_{9m+32} - \Pi)/b^{8v}$. After the window there are $23m - 32 \ge 1$ zeros, so $0 \le \tau_{9m+32} \le 1/b$. Hence $1/b \le \Pi - \tau_{9m+32} < 1$, and $m + 8v = 9m + 32$ gives the first pair of bounds. For the second, $\xi - Z_L = \tau_{9m+32}/b^{9m+32} = \tau_{32m}/b^{32m}$, and $\tau_{32m} \in [2w/b, 1)$ because the next window starts at $32m$ with the digit $2w \ge 4$.
+\end{proof}
+
+\subsection{Denominators}
+
+The quality of $S_L$ depends on the size of its denominator in lowest terms. Two cancellations can occur: a power of $b$ between $A_m D + N$ and $b^m$, and a common factor of $N$ and $D$. The first is bounded because of the zeros before each window; the second is where the base enters.
+
+\begin{lemma}\label{lem:spec}
+Let $f, g \in \Z[X]$ be coprime in $\Q[X]$. There is a nonzero integer $R$, depending only on $f,g$, such that $\gcd(f(t), g(t))$ divides $R$ for every $t \in \Z$. Moreover, for every $h \in \Z[X]$ and $t \in \Z$, the number $\gcd(h(t) f(t), h(t) g(t))$ divides $h(t)\, R$.
+\end{lemma}
+
+\begin{proof}
+There are $u, v \in \Q[X]$ with $uf + vg = 1$. Clearing denominators, $U f + V g = R$ with $U, V \in \Z[X]$ and $R \in \Z \setminus \{0\}$. Evaluating at $t$ shows that every common divisor of $f(t)$ and $g(t)$ divides $R$. The second statement follows from $\gcd(h(t)f(t), h(t)g(t)) = |h(t)| \gcd(f(t), g(t))$.
+\end{proof}
+
+\begin{lemma}\label{lem:denominators}
+Let $b \ge 3w + 1$, $L \ge 1$, $m = m_L$ and $s = m/8$, and assume $2w < s$. Write $q_L$ for the denominator of $S_L$ in lowest terms.
+\begin{enumerate}
+  \item If $b \ne 2w^2$, then $q_L \ge b^{12 s + 2}/(2wG_b)$ with $G_b = (b - 1)\, b\, |b - 2w^2|\, w^3$.
+  \item If $b = 2w^2$, then $q_L \ge b^{10 s + 1}/(2w)$.
+\end{enumerate}
+Without the assumption $2w < s$: $S_L$ is a fraction with denominator at most $b^{12s+4}$, and at most $b^{10s+3}$ if $b = 2w^2$. In particular its denominator is at most $b^{2m}$.
+\end{lemma}
+
+\begin{proof}
+\emph{The $b$-adic part.} Let $X = A_m D' + N'$, where $D'$ is any positive integer and $N' \equiv 2w \pmod{b^s}$. The $s + 1 > 1$ digits before position $m$ are zero, so $b^{s+1} \mid A_m$ and $X \equiv 2w \pmod {b^s}$. Let $p$ be a prime dividing $b$. Then $p^{\,s} \mid b^s$, and $v_p(2w) < 2w < s$, so $v_p(X) = v_p(2w)$. Hence $\gcd(X, b^m)$ divides $2w$. Since $\gcd(b^m D', X)$ divides $\gcd(b^m, X)\gcd(D', X)$ and $\gcd(D', X) = \gcd(D', N')$,
+\begin{equation}\label{eq:den}
+  \text{the denominator of } \frac{X}{b^m D'} \text{ in lowest terms is at least } \frac{b^m D'}{2w \gcd(D', N')}.
+\end{equation}
+
+\emph{(1) The certificate.} For fixed $b,w$ I first test coprimality in $\Q[T]$. A Bézout identity will both identify the only possible exception and give an explicit choice of $R$ in Lemma~\ref{lem:spec}. Put
+\begin{align*}
+  \Phi &= (b - 2w^2)\, b + (b(wT - 1) + w^2)(w^2 b T^2 + wbT + b - w^2), \qquad \Psi = (b(wT - 1) + w^2)\, w^3, \\
+  U &= (b - 1) b^2 \Phi, \qquad V = -\bigl((2wb^2 - wb)\Phi + b\Psi\bigr).
+\end{align*}
+Direct expansion gives the polynomial identity
+\begin{equation}\label{eq:cert}
+  U\, N + V\, D = (b - 1)\, b\, (b - 2w^2)\, w^3.
+\end{equation}
+For $b\ne2w^2$ the right side is a nonzero constant. Hence $N,D$ are coprime in $\Q[T]$, and evaluating at $T=b^s$ gives $\gcd(N,D)\mid G_b$ by the argument of Lemma~\ref{lem:spec}. Note that $N \equiv 2w \pmod{T}$. Apply~\eqref{eq:den} with $D' = D \ge b^2 T^4$ and $N' = N$: $q_L \ge b^{m} b^{4s+2}/(2w G_b) = b^{12s+2}/(2wG_b)$. In every base, $S_L = (A_m D + N)/(b^m D)$ and $b^m D \le b^{8s} \cdot b^{4s+3}$.
+
+\emph{(2) The Aurifeuillean case.} Let $b = 2w^2$ and put
+\[
+  n_0 = (4w^3 - w) T^2 + (4w^2 - 1) T + 2w, \qquad q_0 = 2w^2 T^2 + 2wT + 1, \qquad p_0 = 2w^2 T^2 - 2wT + 1.
+\]
+Direct expansion gives
+\[
+  N = n_0\, p_0, \qquad b^2 T^4 + 1 = q_0\, p_0, \qquad 2w\, n_0 - (4w^2 - 1)\, q_0 = 1.
+\]
+Thus the polynomial gcd is $p_0$ up to a constant. In particular $N/D = n_0/((b - 1) q_0)$, $\gcd((b-1)q_0, n_0)$ divides $b - 1$, and $n_0 \equiv 2w \pmod T$. Apply~\eqref{eq:den} with $D' = (b-1) q_0$ and $N' = n_0$: $q_L \ge b^m q_0/(2w) \ge b^{8s} \cdot b\, T^2/(2w) = b^{10s+1}/(2w)$. Also $b^m (b - 1) q_0 \le b^{8s} b^3 T^2 = b^{10 s + 3}$, using $q_0 \le 3bT^2 \le b^2 T^2$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:B}}
+
+The fractions $S_L$ give the lower bound. To prove the upper bound, I compare $p/q$ with a known approximation $P/Q$ whose error is less than $1/(2qQ)$. The fractions $S_L$ serve for small $q$ at each scale, and the truncations $Z_L$ bridge the gap to the next scale.
+
+\begin{lemma}[Covering]\label{lem:covering}
+Let $b \ge 3w + 1$, $\mu \ge 6$ and $c_0 > 0$. Suppose that for every $L \ge 1$ and every representation $S_L = p/q$ with $q \ge 1$,
+\[
+  c_0 \le q^{\mu}\, b^{-(9 m_L + 33)}.
+\]
+Then $\xi$ satisfies~\eqref{eq:irr-bound} with exponent $\mu$ and constant $c = \min(c_0, \tfrac12 b^{-64})$.
+\end{lemma}
+
+\begin{proof}
+Let $p/q$ be a fraction and let $L \ge 1$ be least with $q \le b^{21 m}$, where $m = m_L$. If $L \ge 2$, minimality gives $q > b^{21 m/32}$. Two estimates are used: if $p/q \ne P/Q$ then $|p/q - P/Q| \ge 1/(qQ)$, and $2c \le b^{-64} \le 1$.
+
+\emph{Case $q \le b^{7m}$: compare with $S_L$.} If $p/q = S_L$, then $|\xi - p/q| \ge b^{-(9m+33)} \ge c_0 q^{-\mu}$ by Lemma~\ref{lem:errors} and the hypothesis. Otherwise, since $S_L$ has a denominator at most $b^{2m}$ (Lemma~\ref{lem:denominators}, or directly $b^m D \le b^{2m}$ for small $L$),
+\[
+  |\xi - p/q| \ge \frac{1}{q b^{2m}} - b^{-(9m+32)} \ge \frac{1}{2 q b^{2m}},
+\]
+because $q b^{2m} \le b^{9m}$. If $L = 1$ then $m = 32$ and $1/(2qb^{64}) \ge c\, q^{-1} \ge c\,q^{-\mu}$. If $L \ge 2$ then $q^{\mu - 1} \ge q^{5} > b^{105 m/32} > b^{2m}$, so again $1/(2qb^{2m}) \ge c\, q^{-\mu}$.
+
+\emph{Case $b^{7m} < q \le b^{21m}$: compare with $Z_L$.} If $p/q = Z_L$, then $|\xi - p/q| \ge 4b^{-(32m+1)} > q^{-6} \ge c\, q^{-\mu}$, since $q^6 > b^{42m}$. Otherwise
+\[
+  |\xi - p/q| \ge \frac{1}{q b^{9m+32}} - b^{-32m} \ge \frac{1}{2 q b^{9m+32}},
+\]
+because $q b^{9m+32} \le b^{30m + 32} \le \tfrac12 b^{32m}$. Since $q^{\mu - 1} \ge q^5 > b^{35m} > b^{9m+32}$, this is at least $c\, q^{-\mu}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:B}]
+Let $b \ge 3w + 1$. Put $\mu_b = 36/5$ if $b = 2w^2$ and $\mu_b = 6$ otherwise.
+
+\emph{Lower bound.} For every $L$, Lemmas~\ref{lem:denominators} and~\ref{lem:errors} give a fraction $P/q = S_L$ with $|\xi - P/q| < b^{-(72s + 32)}$ and $q \le b^{12 s + 4}$, or $q \le b^{10 s + 3}$ if $b = 2w^2$. If~\eqref{eq:irr-bound} held with an exponent $2\le\mu < \mu_b$, then $c\, b^{-\mu(12s+4)} < b^{-(72s+32)}$ (respectively $c\, b^{-\mu(10s+3)} < b^{-(72s+32)}$) for arbitrarily large $s$, which is false since $12\mu < 72$ (respectively $10\mu < 72$). So $\mu(\xi) \ge \mu_b$.
+
+\emph{Upper bound.} I check the hypothesis of Lemma~\ref{lem:covering} with $\mu = \mu_b$. If $L \ge w$, then $s = 4 \cdot 32^{L-1} > 2w$, so Lemma~\ref{lem:denominators} applies, and every representation $S_L = p/q$ has $q \ge q_L$. For $b \ne 2w^2$ this gives
+\[
+  q^6\, b^{-(72s + 33)} \ge \frac{b^{72s + 12}}{(2wG_b)^6}\, b^{-(72s+33)} = \frac{1}{(2wG_b)^6\, b^{21}},
+\]
+and for $b = 2w^2$ it gives $q^{36/5} b^{-(72s+33)} \ge b^{36/5 - 33}/(2w)^{36/5}$. For the finitely many $L < w$, $q^{\mu_b} b^{-(9m_L + 33)} \ge b^{-(9 m_w + 33)}$. Taking the minimum of the applicable bound and $b^{-(9m_w+33)}$ gives $c_0>0$, and $\xi$ satisfies~\eqref{eq:irr-bound} with exponent $\mu_b$. Together with the lower bound, $\mu(\xi) = \mu_b$.
+
+The sequence is $2$-automatic by Proposition~\ref{prop:automatic}. The statement about $f_{a^{(w)}}$ is Proposition~\ref{prop:ff}.
+\end{proof}
+
+\subsection{The formal exponent}
+
+\begin{proposition}\label{prop:ff}
+For $a = a^{(w)}$, $\mu(f_a) = 6$.
+\end{proposition}
+
+\begin{proof}
+For $w\ge2$ we have $3w+1<2w^2$. Applying Theorem~\ref{thm:A}(2) in this single base gives $\mu(f_a)\le\mu(\xi_{3w+1}(a))=6$.
+
+For the lower bound, let $Q = (1 - z)(1 + z^{4s+2})$ and $P = Q\, \sum_{n < m} a_n z^n + z^m F(z)$, with $F$ as in Lemma~\ref{lem:period}. By that lemma, $P/Q$ is the power series obtained by continuing the periodic pattern of the window at scale $m$, so $\ord_z(Q f_a - P) \ge 9m + 32 = 72s + 32$. Here $Q(0) = 1$, $\deg Q = 4s + 3$ and $\deg P \le m + 4s + 2$, so $M_a(12s + 3) \ge 72s + 32$ and $\mu(f_a) \ge 6$.
+\end{proof}
+
+\section{Exceptional bases}\label{sec:specialization}
+
+The certificate in~\eqref{eq:cert} isolates one base. Here I explain what the same method detects for any fixed pair of polynomials. The distinction is between evaluating at powers of one integer and comparing independent powers, as in the gcd estimates of Bugeaud, Corvaja and Zannier \cite{BugeaudCorvajaZannier2003} and their polynomial counterpart due to Ailon and Rudnick \cite{AilonRudnick2004}.
+
+\begin{proposition}\label{prop:growth}
+Let $N,D\in\Z[T]$ be nonzero and let $h$ be their gcd over $\Q$. For fixed $b\ge2$,
+\[
+ \log_b\gcd(N(b^s),D(b^s))=s\deg h+O(1)\qquad(s\to\infty).
+\]
+\end{proposition}
+
+\begin{proof}
+Choose $h$ primitive in $\Z[T]$. By Gauss's lemma $N=hN_1$, $D=hD_1$ with integral cofactors coprime over $\Q$. For all sufficiently large $s$, $h(b^s)\ne0$. Lemma~\ref{lem:spec} bounds the gcd between $|h(b^s)|$ and $|R|\,|h(b^s)|$ for a fixed $R\ne0$. Taking logarithms gives the assertion.
+\end{proof}
+
+For a word made of a fixed list of constant digits with block lengths affine in $s$, sum each block as a geometric progression. After clearing powers of $b$ and $T=b^s$, the periodic value has the form $N(b,T)/D(b,T)$ with $N,D\in\Z[X,T]$. The following test locates all increases in the degree of the common factor.
+
+\begin{proposition}[Exceptional specializations]\label{prop:resultant}
+Let $N,D\in\Z[X,T]$ be nonzero and let $g$ be their gcd in $\Q(X)[T]$. Among integers $b\ge2$ for which $N(b,T)$ and $D(b,T)$ are both nonzero, only finitely many satisfy
+\[
+ \deg_T\gcd_{\Q[T]}(N(b,T),D(b,T))>\deg_T g.
+\]
+This set is computable.
+\end{proposition}
+
+\begin{proof}
+Take $g$ primitive as a polynomial in $T$ over $\Z[X]$. By Gauss's lemma write $N=gN'$, $D=gD'$ in $\Z[X,T]$. The cofactors are coprime over $\Q(X)$, so there are $U,V\in\Z[X,T]$ and $0\ne r\in\Z[X]$ with
+\[
+ UN'+VD'=r(X).
+\]
+One may take the resultant in $T$ if both cofactors have positive degree, or a nonzero cofactor independent of $T$ otherwise. Whenever $r(b)\operatorname{lc}_T(g)(b)\ne0$, the specialized cofactors remain coprime and $g(b,T)$ retains its degree. Enumerate the integer roots of this nonzero product and test the stated conditions at each root.
+\end{proof}
+
+For the quartic in Section~\ref{sec:base}, even the possibility of cancelling a proper nonconstant factor restricts the base. This instance of the binomial reducibility criterion \cite{Schinzel2000} has a short direct proof.
+
+\begin{proposition}\label{prop:quartic}
+For integers $b\ge2$, the polynomial $b^2T^4+1$ is reducible over $\Q$ exactly when $b=2u^2$ for some integer $u$.
+\end{proposition}
+
+\begin{proof}
+Suppose $b^2 T^4 + 1$ is reducible over $\Q$. It has no real root, so it is a product of two quadratics, and after dividing by $b^2$,
+\[
+  T^4 + b^{-2} = (T^2 + \alpha T + \beta)(T^2 - \alpha T + \gamma), \qquad \alpha, \beta, \gamma \in \Q.
+\]
+Comparing coefficients gives $\alpha(\gamma - \beta) = 0$, $\beta + \gamma = \alpha^2$ and $\beta\gamma = b^{-2}$. If $\alpha = 0$ then $\beta = -\gamma$ and $\beta\gamma \le 0$, impossible. So $\beta = \gamma = \alpha^2/2 > 0$ and $\beta = 1/b$, hence $\alpha^2 = 2/b$. Writing $\alpha = u'/u$ in lowest terms, $2u^2 = b\, u'^2$, so $u'^2 \mid 2$, $|u'| = 1$ and $b = 2u^2$. Conversely, for $b = 2u^2$ one has $b^2T^4 + 1 = (2u^2T^2 + 2uT + 1)(2u^2T^2 - 2uT + 1)$.
+\end{proof}
+
+\emph{Effect on the exponent.} The quartic splits in infinitely many bases by the Aurifeuillean identity \cite{GranvillePleasants2006}, yet for fixed $w$ the numerator shares a quadratic factor only at $b=2w^2$. Proposition~\ref{prop:resultant} concerns the period fraction alone. To deduce an exponent one must also account for the prefix, estimate the error and exclude better approximations, as in Section~\ref{sec:base}.
+
+\section{Open questions}\label{sec:open}
+
+The examples leave the rationality question open. They suggest separating two issues, the variation with the base and the arithmetic of the formal exponent. In the following questions $a$ is automatic, not eventually periodic, and takes values in $\{0,\ldots,B\}$.
+
+\begin{question}
+Is the set $\{\mu(\xi_b(a)) : b \ge B + 2\}$ finite? Is $\mu(\xi_b(a)) = \mu(f_a)$ for all but finitely many $b$?
+\end{question}
+
+For the sequences $a^{(w)}$ both answers are yes.
+
+\begin{question}
+Is $\mu(f_a)$ rational?
+\end{question}
+
+\begin{question}
+Is there an automatic sequence with infinitely many exceptional bases, that is, with $\mu(\xi_b(a)) > \inf_{b'\ge B+2} \mu(\xi_{b'}(a))$ for infinitely many $b$?
+\end{question}
+
+\appendix
+
+\section{Automaticity}\label{app:automatic}
+
+I use the characterization of automatic sequences by the $k$-kernel \cite[Theorem~6.6.2]{AlloucheShallit2003}: $a$ is $k$-automatic if and only if the set of sequences $n \mapsto a(k^e n + r)$, $e \ge 0$, $0 \le r < k^e$, is finite.
+
+\begin{proof}[Proof of Proposition~\ref{prop:automatic}]
+\emph{Reduction to $w = 2$.} The map $\varphi_w$ with $\varphi_w(0) = 0$, $\varphi_w(2) = w$, $\varphi_w(3) = 2w - 1$, $\varphi_w(4) = 2w$, $\varphi_w(5) = 3w - 1$ sends the digits of $W^{(2)}_s$ to those of $W^{(w)}_s$, so $a^{(w)} = \varphi_w \circ a^{(2)}$. The kernel of $\varphi_w \circ a$ is the image of the kernel of $a$ under composition with $\varphi_w$, so it is finite if that of $a$ is.
+
+\emph{Boundaries.} Let $a = a^{(2)}$ and, for $n \ge 1$, let $m(n) = 32^{\lfloor \log_{32} n \rfloor}$. For $n \ge 32$ the window at scale $m = m(n)$ is the one that starts at or before $n$ and ends before $32m$. Within it, the $j$-th copy of $W$ ($0 \le j < 8$) starts at $m + j(m + 4)$, and its blocks start at the offsets $0, 1, 2s + 2, 3s + 2, 4s + 3, 6s + 4, 7s + 4$, with $s = m/8$. Multiplying by $8$, the $t$-th block start of the $j$-th copy is the solution of $8n = K_{j,t}\, m + C_{j,t}$ with $K_{j,t} \in \Z$ and $0 \le C_{j,t} \le 288$; the end of the window, $8n = 72m + 256$, is the case $j = 8$, $t = 0$. This gives $63$ pairs $(j, t)$ with $j < 9$, $t < 7$, and to each a jump ($0$ at the start of each copy since the initial value $4$ is counted separately, the change of digit at each internal boundary, $-4$ at the end of the window and $0$ for unused pairs). For $n \ge 32$ the digit $a_n$ is $4$ plus the sum of the jumps at those pairs with $8n \ge K_{j,t}\, m(n) + C_{j,t}$.
+
+\emph{The $32$-kernel.} Let $e \ge 1$, $0 \le r < 32^e$ and $n \ge 1$. Then $32^e n + r \ge 32$ and $m(32^e n + r) = 32^e m(n)$, so
+\[
+  8(32^e n + r) \ge K\, 32^e m(n) + C \iff 8n - K\, m(n) \ge \gamma, \qquad \gamma = \Bigl\lceil \frac{C - 8r}{32^e} \Bigr\rceil.
+\]
+Since $0 \le C \le 288$ and $0 \le 8r < 8 \cdot 32^e$ with $32^e \ge 32$, every $\gamma$ lies in $[-7, 9]$. So the kernel element $n \mapsto a(32^e n + r)$ is determined by its value $a(r) \in \{0, \dots, 5\}$ at $n = 0$ and by $63$ integers in $[-7, 9]$. Together with $a$ itself ($e = 0$), the $32$-kernel has at most $1 + 6 \cdot 17^{63}$ elements.
+
+\emph{The $2$-kernel.} Writing $e = 5q + t$ with $t < 5$, every element $n \mapsto a(2^e n + r)$ of the $2$-kernel is an element of the $2$-kernel of depth $t < 5$ of an element of the $32$-kernel. There are finitely many of these.
+\end{proof}
+
+The Lean formalization also derives from the finite kernel an automaton that reads the base-$2$ digits of $n$ and outputs $a_n$.
+
+\section{Formalization}\label{app:lean}
+
+Run \texttt{lean/check.sh} from the repository root (Lean~4.31.0, Mathlib \texttt{fabf563}). It builds every library with warnings treated as errors and checks the declarations in \texttt{lean/AxiomAudit.lean} for axioms beyond \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The audit also covers other libraries. The proofs here use none of their conditional results.
+
+Table~\ref{tab:lean} lists the principal declarations. The formal arguments use the hypotheses stated here. In particular, \texttt{HasIrrationalityBound} quantifies over all integer numerators and all positive integer denominators, without a coprimality restriction.
+
+Lean expresses Theorem~\ref{thm:A} by eventual inequalities for each positive tolerance and each irrationality bound. Passing to limits, the continued fraction interpretation and the sharpness example beyond the zero-block rank estimate are on paper. For Corollary~\ref{cor:automatic} the real exponent bound of Adamczewski and Cassaigne is an explicit hypothesis. For Theorem~\ref{thm:B}, Lean uses \texttt{seqW w} for $a^{(w)}$ and \texttt{seriesValue b} for $\xi_b$. The declaration \texttt{family\_exact} proves the real bound at the stated exponent and excludes every smaller bound. The formal upper bound in Proposition~\ref{prop:ff} follows by applying transference at $b=3w+1$. For $w=2$, \texttt{AurifeuilleanSeparation.ff\_approx\_bound} also gives $M_a(q)\le6q+38$ for $q\ge14$.
+
+\newpage
+\begin{table}[!ht]
+\centering
+\caption{Lean declarations and scope of the formalization.}
+\label{tab:lean}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{11.3cm}@{}}
+\toprule
+Result & Lean declaration (module) \\
+\midrule
+Lemma~\ref{lem:master} & \texttt{forward\_div\_coeff\_bound}, \texttt{factor\_out\_base\_root}, \texttt{master\_recurrence\_diophantine\_bound} (\texttt{HankelDigitRank}) \\
+Lemma~\ref{lem:siegel} & \texttt{siegel\_left\_kernel} (\texttt{HankelDigitRank}) \\
+Proposition~\ref{prop:extension} & \texttt{hankel\_rect\_decomposition} (\texttt{HankelSpectralTensor}) \\
+Theorem~\ref{thm:rank} & \texttt{hankel\_rank\_sharp\_lower\_bound}, \texttt{hankel\_rank\_zero\_block\_sharpness} (\texttt{HankelDigitRank}) \\
+Lemma~\ref{lem:recurrence} & \texttt{linear\_recurrence\_order\_ge\_hankel\_rank} (\texttt{HankelSpectralTensor}), \texttt{hankel\_det\_zero\_gap\_recurrence} (\texttt{HankelTransference}) \\
+Theorem~\ref{thm:A} & \texttt{formal\_rational\_approx\_degree\_bound}, \texttt{hankel\_det\_gap\_bound} (\texttt{HankelTransference}); \texttt{isBaseExpansion\_seriesValue}, \texttt{base\_free\_rank\_lower\_bound}, \texttt{base\_free\_formal\_approx\_bound}, \texttt{base\_free\_det\_gap\_bound} (\texttt{BaseFreeTransference}) \\
+Corollary~\ref{cor:automatic} & \texttt{formal\_approx\_bound\_of\_exponent}, \texttt{det\_gap\_bound\_of\_exponent} (\texttt{BaseFreeTransference}) \\
+Proposition~\ref{prop:automatic} & \texttt{isAutomatic\_seqA}, \texttt{kernel32\_finite}, \texttt{dfao\_of\_isAutomatic} (\texttt{AurifeuilleanAutomatic}); \texttt{isAutomatic\_seqW}, \texttt{isAutomatic\_comp} (\texttt{AurifeuilleanFamily}) \\
+Lemma~\ref{lem:period} & \texttt{word\_telescope\_w}, \texttt{Piw\_eq} (\texttt{AurifeuilleanFamily}); $w=2$ only for \texttt{wpoly\_eq} (\texttt{AurifeuilleanSeparation}) \\
+Lemma~\ref{lem:errors} & \texttt{S\_err\_w}, \texttt{T\_err\_w} (\texttt{AurifeuilleanFamily}) \\
+Lemma~\ref{lem:spec} & \texttt{gcd\_eval\_dvd\_of\_coprime}, \texttt{gcd\_eval\_dvd\_mul} (\texttt{AurifeuilleanSpecialization}) \\
+Lemma~\ref{lem:denominators} & \texttt{gcd\_pow\_dvd\_c}, \texttt{S\_denom\_c}, \texttt{cert\_w}, \texttt{gcd\_Dn\_Nw}, \texttt{aurifeuille\_w}, \texttt{gcd\_base\_w} (\texttt{AurifeuilleanFamily}) \\
+Lemma~\ref{lem:covering} & \texttt{bound\_of\_cover} (\texttt{AurifeuilleanExact}), \texttt{bound\_of\_S\_w} (\texttt{AurifeuilleanFamily}) \\
+Theorem~\ref{thm:B} & \texttt{family\_exact} (\texttt{AurifeuilleanFamily}); for $w = 2$ also \texttt{exact\_exponent} (\texttt{AurifeuilleanExact}) \\
+Proposition~\ref{prop:ff} & Upper bound for all $w\ge2$ by \texttt{family\_formal\_approx\_bound} (\texttt{AurifeuilleanFormal}). Lower bound on paper. \\
+Proposition~\ref{prop:growth} & Only the divisibility step (Lemma~\ref{lem:spec}). \\
+Propositions~\ref{prop:resultant}--\ref{prop:quartic} & On paper, as is Remark~\ref{rem:modp}. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{Use of AI tools}
+
+Gemini 4 Neon (Google, Antigravity CLI) and Claude Opus 5.5 (Anthropic, Claude Code) assisted with proofs, Lean formalization and drafting. Claude Sonnet 5.5 (Anthropic) assisted with review. GPT-6.3 Astra (OpenAI, Codex) assisted with revision, reference checks and Lean formalization. The author takes responsibility for the content of this work.
+
+\bibliographystyle{amsplain-doi}
+\bibliography{references}
+
+\end{document}

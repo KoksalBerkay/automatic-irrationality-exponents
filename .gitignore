@@ -1,0 +1,13 @@
+lean/.lake/
+.lake/
+.DS_Store
+*.olean
+*.ilean
+*.trace
+paper/*.aux
+paper/*.log
+paper/*.bbl
+paper/*.blg
+paper/*.out
+paper/*.toc
+__pycache__/

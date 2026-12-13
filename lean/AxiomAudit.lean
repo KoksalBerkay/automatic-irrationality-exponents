@@ -1,0 +1,216 @@
+import ZonotopeCutDuality
+import WittEnergyExtremality
+import CurvePeriodComplexity
+import CurvePeriodExponentialSums
+import HankelDigitRank
+import BaseFreeTransference
+import CarryControl
+import AurifeuilleanSeparation
+import AurifeuilleanExact
+import AurifeuilleanAutomatic
+import AurifeuilleanFamily
+import AurifeuilleanFormal
+import AurifeuilleanSpecialization
+import HankelSpectralTensor
+import HankelTransference
+import WindowedPeriodicDeviation
+import CurvePeriodContinuedFractions
+import EffectiveAlgebraicDigitRuns
+
+-- ZonotopeCutDuality (notes/atg-foundations.md)
+#print axioms ZonotopeCutDuality.zonotope_cut_bound
+#print axioms ZonotopeCutDuality.fermat_weber_bound
+#print axioms ZonotopeCutDuality.cut_flux_weak_duality
+#print axioms ZonotopeCutDuality.square_fermat_weber_lower_bound
+#print axioms ZonotopeCutDuality.hexagon_fermat_weber_lower_bound
+#print axioms ZonotopeCutDuality.arithmetic_multicut_tradeoff
+
+-- WittEnergyExtremality (notes/atg-foundations.md)
+#print axioms WittEnergyExtremality.witt_energy_superadditive_iff
+#print axioms WittEnergyExtremality.superadditive_ge_linear
+#print axioms WittEnergyExtremality.witt_concentration_lower_bound
+#print axioms WittEnergyExtremality.witt_exact_variance_lower_bound
+#print axioms WittEnergyExtremality.sum_inv_sq_le_two
+#print axioms WittEnergyExtremality.witt_linear_energy_upper_bound
+#print axioms WittEnergyExtremality.d_variable_simplex_fourth_moment_bound
+
+-- CurvePeriodComplexity (some conditional on IntegerSubspaceStmt F; notes/conditional-modules.md)
+#print axioms CurvePeriodComplexity.periodic_approx_of_repeated_factor
+#print axioms CurvePeriodComplexity.superlinear_subword_complexity_of_integerSubspace
+#print axioms CurvePeriodComplexity.not_linear_subword_complexity_of_integerSubspace
+
+-- CurvePeriodExponentialSums (some conditional on IntegerSubspaceStmt F)
+#print axioms CurvePeriodExponentialSums.pythagorean_powers_injective
+#print axioms CurvePeriodExponentialSums.pythagorean_rational_relation_not_infinite
+#print axioms CurvePeriodExponentialSums.pythagorean_rotation_curvePeriod_separation
+#print axioms CurvePeriodExponentialSums.pythagorean_cos_curvePeriod_separation
+#print axioms CurvePeriodExponentialSums.curvePeriod_pythagorean_sign_dominance
+
+-- HankelDigitRank: rank bounds (paper Section 3; notes/hankel-spectral.md)
+#print axioms HankelDigitRank.forward_div_coeff_bound
+#print axioms HankelDigitRank.factor_out_base_root
+#print axioms HankelDigitRank.siegel_left_kernel
+#print axioms HankelDigitRank.master_recurrence_diophantine_bound
+#print axioms HankelDigitRank.hankel_rank_decomposition
+#print axioms HankelDigitRank.hankel_rank_sharp_lower_bound
+#print axioms HankelDigitRank.hankel_rank_asymptotically_full_of_roth
+#print axioms HankelDigitRank.hankel_rank_badly_approximable_defect
+#print axioms HankelDigitRank.joint_hankel_corank_logarithmic
+#print axioms HankelDigitRank.higher_order_hankel_corank_logarithmic
+#print axioms HankelDigitRank.hankel_approx_rank_snap
+#print axioms HankelDigitRank.hankel_approx_rank_incompressibility
+#print axioms HankelDigitRank.hankel_rank_zero_block_sharpness
+
+-- HankelSpectralTensor: rectangular extension, tensor flattenings (paper Section 3; notes/hankel-spectral.md)
+#print axioms HankelSpectralTensor.linear_recurrence_order_ge_hankel_rank
+#print axioms HankelSpectralTensor.hankel_rect_decomposition
+#print axioms HankelSpectralTensor.hankel_rect_sharp_lower_bound
+#print axioms HankelSpectralTensor.hankel_tensor_unfolding_rank_eq
+#print axioms HankelSpectralTensor.hankel_tensor_unfolding_corank_logarithmic
+#print axioms HankelSpectralTensor.hankel_tensor_cp_rank_lower_bound
+#print axioms HankelSpectralTensor.matrix_orthonormal_row_factorization
+#print axioms HankelSpectralTensor.hankel_spectral_incompressibility
+#print axioms HankelSpectralTensor.higher_order_hankel_exp_spectral_incompressibility
+
+-- HankelTransference: transference, determinant gaps (paper Section 3), singular values and state-space systems (notes/hankel-spectral.md); the last two are conditional on RidoutWith
+#print axioms HankelTransference.exists_invertible_submatrix_of_rank
+#print axioms HankelTransference.int_matrix_singular_value_lower_bound
+#print axioms HankelTransference.hankel_sharp_spectral_incompressibility
+#print axioms HankelTransference.higher_order_hankel_sharp_exp_spectral_incompressibility
+#print axioms HankelTransference.joint_hankel_exp_spectral_incompressibility
+#print axioms HankelTransference.badly_approximable_subexp_spectral_incompressibility
+#print axioms HankelTransference.formal_rational_approx_degree_bound
+#print axioms HankelTransference.hankel_det_zero_gap_recurrence
+#print axioms HankelTransference.hankel_det_gap_bound
+#print axioms HankelTransference.hankel_det_gap_badly_approximable
+#print axioms HankelTransference.lds_hankel_rank_le
+#print axioms HankelTransference.lds_digit_approx_incompressibility
+#print axioms HankelTransference.lds_digit_exp_incompressibility
+#print axioms HankelTransference.liouville_hasIrrationalityBound
+#print axioms HankelTransference.effective_irrationality_bound_of_ridout
+#print axioms HankelTransference.effective_hankel_rank_defect_of_ridoutExplicit
+
+-- WindowedPeriodicDeviation (some conditional on IntegerSubspaceStmt F)
+#print axioms WindowedPeriodicDeviation.periodic_deviation_approx_identity
+#print axioms WindowedPeriodicDeviation.s_unit_relation_bounded_gap
+#print axioms WindowedPeriodicDeviation.windowed_periodic_deviation_unbounded
+#print axioms WindowedPeriodicDeviation.windowed_nonzero_digits_unbounded
+#print axioms WindowedPeriodicDeviation.binary_windowed_both_bits_unbounded
+#print axioms WindowedPeriodicDeviation.windowed_digit_changes_unbounded
+
+-- CurvePeriodContinuedFractions (2 unconditional, 5 conditional on IntegerSubspaceStmt F)
+#print axioms CurvePeriodContinuedFractions.cf_convergent_approx
+#print axioms CurvePeriodContinuedFractions.subset_forms_product_le
+#print axioms CurvePeriodContinuedFractions.subspace_dimension_descent
+#print axioms CurvePeriodContinuedFractions.cf_no_supercritical_stammering
+#print axioms CurvePeriodContinuedFractions.cf_no_infinitely_many_square_prefixes
+#print axioms CurvePeriodContinuedFractions.cf_no_supercritical_square_factors
+#print axioms CurvePeriodContinuedFractions.cf_no_bounded_pq_stammering
+
+-- EffectiveAlgebraicDigitRuns (4 unconditional, 4 conditional on RidoutWith)
+#print axioms EffectiveAlgebraicDigitRuns.liouville_lower_bound
+#print axioms EffectiveAlgebraicDigitRuns.s_adic_prod_le_of_dvd_mul_pow
+#print axioms EffectiveAlgebraicDigitRuns.constant_run_rational_approx
+#print axioms EffectiveAlgebraicDigitRuns.ridoutExplicit_triple_exp_bound
+#print axioms EffectiveAlgebraicDigitRuns.effective_run_length_of_ridout
+#print axioms EffectiveAlgebraicDigitRuns.explicit_run_length_bound_of_ridoutExplicit
+#print axioms EffectiveAlgebraicDigitRuns.explicit_digit_changes_of_ridoutExplicit
+#print axioms EffectiveAlgebraicDigitRuns.explicit_nonzero_digits_of_ridoutExplicit
+
+-- BaseFreeTransference (paper Section 3)
+#print axioms BaseFreeTransference.isBaseExpansion_seriesValue
+#print axioms BaseFreeTransference.base_free_rank_lower_bound
+#print axioms BaseFreeTransference.base_free_formal_approx_bound
+#print axioms BaseFreeTransference.base_free_det_gap_bound
+#print axioms BaseFreeTransference.det_gap_bound_of_exponent
+#print axioms BaseFreeTransference.formal_approx_bound_of_exponent
+-- CarryControl (notes/carry-control.md)
+#print axioms CarryControl.carry_succ
+#print axioms CarryControl.carry_eq
+#print axioms CarryControl.hasSum_tail
+#print axioms CarryControl.abs_tail_le
+#print axioms CarryControl.carry_bound
+#print axioms CarryControl.approx_of_carry
+#print axioms CarryControl.carry_zero_iff
+#print axioms CarryControl.carry_zero_start
+#print axioms CarryControl.approx_of_recurrence
+#print axioms CarryControl.chain_step
+#print axioms CarryControl.irrationalityBound_of_chain
+#print axioms CarryControl.evalAt_le
+#print axioms CarryControl.irrationalityBound_of_recurrence_chain
+#print axioms CarryControl.recurrence_top
+#print axioms CarryControl.recurrence_bot
+#print axioms CarryControl.periodic_of_recurrence
+#print axioms CarryControl.periodic_of_recurrence_of_few_windows
+#print axioms CarryControl.remainder_succ
+#print axioms CarryControl.remainder_eq
+#print axioms CarryControl.tailVal_succ
+#print axioms CarryControl.tail_mem
+#print axioms CarryControl.tail_sep
+#print axioms CarryControl.periodic_of_equal_remainders
+#print axioms CarryControl.remainders_eq_of_window
+#print axioms CarryControl.approx_eq_repetition
+#print axioms CarryControl.repetition_of_good_approx
+-- AurifeuilleanSeparation, AurifeuilleanExact, AurifeuilleanAutomatic, AurifeuilleanFamily,
+-- AurifeuilleanSpecialization (paper Sections 4 and 5)
+#print axioms AurifeuilleanSeparation.word_telescope
+#print axioms AurifeuilleanSeparation.wpoly_eq
+#print axioms AurifeuilleanSeparation.cert_identity
+#print axioms AurifeuilleanSeparation.liouville
+#print axioms AurifeuilleanSeparation.order_le_of_eq
+#print axioms AurifeuilleanSeparation.approx_S
+#print axioms AurifeuilleanSeparation.approx_T
+#print axioms AurifeuilleanSeparation.natDegree_of_eq_abstract
+#print axioms AurifeuilleanSeparation.natDegree_of_eq_S
+#print axioms AurifeuilleanSeparation.ff_approx_bound
+#print axioms AurifeuilleanSeparation.rv_eq
+#print axioms AurifeuilleanSeparation.real_approx
+#print axioms AurifeuilleanSeparation.not_irrationalityBound
+#print axioms AurifeuilleanSeparation.separation
+#print axioms AurifeuilleanExact.Pib_eq
+#print axioms AurifeuilleanExact.S_err
+#print axioms AurifeuilleanExact.T_err
+#print axioms AurifeuilleanExact.dvd_of_gcd_pow
+#print axioms AurifeuilleanExact.gcd_pow_dvd_four
+#print axioms AurifeuilleanExact.S_denom
+#print axioms AurifeuilleanExact.cert_int
+#print axioms AurifeuilleanExact.gcd_Dn_Nb
+#print axioms AurifeuilleanExact.gcd_base8
+#print axioms AurifeuilleanExact.bound_of_cover
+#print axioms AurifeuilleanExact.bound_of_S
+#print axioms AurifeuilleanExact.bound_six
+#print axioms AurifeuilleanExact.bound_base8
+#print axioms AurifeuilleanExact.not_bound_of_approx
+#print axioms AurifeuilleanExact.not_bound_lt_six
+#print axioms AurifeuilleanExact.exact_exponent
+#print axioms AurifeuilleanAutomatic.dfao_of_isAutomatic
+#print axioms AurifeuilleanAutomatic.wd_eq_jumps
+#print axioms AurifeuilleanAutomatic.seqA_eq_dig
+#print axioms AurifeuilleanAutomatic.seqA_kernel
+#print axioms AurifeuilleanAutomatic.kap_bounds
+#print axioms AurifeuilleanAutomatic.kernel32_finite
+#print axioms AurifeuilleanAutomatic.isAutomatic_seqA
+#print axioms AurifeuilleanAutomatic.seqA_dfao
+#print axioms AurifeuilleanFamily.word_telescope_w
+#print axioms AurifeuilleanFamily.Piw_eq
+#print axioms AurifeuilleanFamily.S_err_w
+#print axioms AurifeuilleanFamily.T_err_w
+#print axioms AurifeuilleanFamily.mul_dvd_pow_of_dvd_small
+#print axioms AurifeuilleanFamily.gcd_pow_dvd_c
+#print axioms AurifeuilleanFamily.S_denom_c
+#print axioms AurifeuilleanFamily.cert_w
+#print axioms AurifeuilleanFamily.gcd_Dn_Nw
+#print axioms AurifeuilleanFamily.aurifeuille_w
+#print axioms AurifeuilleanFamily.gcd_base_w
+#print axioms AurifeuilleanFamily.bound_of_S_w
+#print axioms AurifeuilleanFamily.bound_six_w
+#print axioms AurifeuilleanFamily.Piw_base
+#print axioms AurifeuilleanFamily.bound_base_w
+#print axioms AurifeuilleanFamily.not_bound_base_w
+#print axioms AurifeuilleanFamily.not_bound_lt_six_w
+#print axioms AurifeuilleanFamily.family_exact
+#print axioms AurifeuilleanFormal.family_formal_approx_bound
+#print axioms AurifeuilleanFamily.isAutomatic_comp
+#print axioms AurifeuilleanFamily.isAutomatic_seqW
+#print axioms AurifeuilleanSpecialization.gcd_eval_dvd_of_coprime
+#print axioms AurifeuilleanSpecialization.gcd_eval_dvd_mul
